@@ -10,32 +10,42 @@
 
   let year = data.year;
   let monthFilter = null;
+  let filter = "all";
+  let query = "";
   $: activities = data.activities.filter((activity) => activity.year === Number(year));
   $: summary = summarize(activities);
   $: total = activities.length;
   $: monthTotals = Object.values(groupByMonth(activities)).map((items) => items.length);
 
+  function selectCategory(category) {
+    filter = category;
+    query = "";
+    monthFilter = null;
+  }
+
   function toggleMonth(month) {
     monthFilter = monthFilter === month ? null : month;
-    document.querySelector("#timeline")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#timeline")?.scrollIntoView();
   }
 </script>
 
 <Header />
 <main>
-  {#if data.years.length > 1}
-    <label class="year-picker">
-      Year
-      <select bind:value={year} onchange={() => monthFilter = null}>
-        {#each data.years as availableYear}
-          <option value={availableYear}>{availableYear}</option>
-        {/each}
-      </select>
-    </label>
-  {/if}
-  <Overview {year} {summary} {total} />
-  <MonthlyChart {monthTotals} {monthFilter} onToggleMonth={toggleMonth} />
-  <Glossary />
-  <Timeline {activities} {summary} {total} {monthFilter} />
+  <Overview {year} {summary} {total} {selectCategory} />
+  <div class="shell">
+    <MonthlyChart {monthTotals} {monthFilter} onToggleMonth={toggleMonth}>
+      {#if data.years.length > 1}
+        <select aria-label="Year" bind:value={year} onchange={() => monthFilter = null}>
+          {#each data.years as availableYear}
+            <option value={availableYear}>{availableYear}</option>
+          {/each}
+        </select>
+      {:else}
+        <span>{year}</span>
+      {/if}
+    </MonthlyChart>
+    <Glossary />
+    <Timeline {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
+  </div>
 </main>
 <Footer />

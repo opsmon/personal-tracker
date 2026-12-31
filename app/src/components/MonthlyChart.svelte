@@ -8,18 +8,18 @@
   $: activeMonthCount = monthTotals.filter((count) => count > 0).length;
   $: activeMonthsLabel = monthFilter
     ? `Showing ${monthFilter}: ${monthTotals[monthNames.indexOf(monthFilter)] || 0} ${pluralize("activity", monthTotals[monthNames.indexOf(monthFilter)] || 0)}`
-    : `Activity across ${activeMonthCount} ${pluralize("month", activeMonthCount)}`;
+    : `${activeMonthCount} active ${pluralize("month", activeMonthCount)}`;
 </script>
 
-<section class="pulse" aria-labelledby="pulse-title">
+<section id="activity" class="pulse" aria-labelledby="pulse-title">
   <div class="section-heading">
-    <div>
-      <p class="section-kicker">Year at a glance</p>
-      <h2 id="pulse-title">A steady learning pulse.</h2>
+    <h2 id="pulse-title">Monthly activity</h2>
+    <div class="period">
+      <span>{activeMonthsLabel}</span>
+      <slot />
     </div>
-    <p>{activeMonthsLabel}</p>
   </div>
-  <div class="chart" aria-label="Activities per month">
+  <div class="chart" role="group" aria-label="Activities per month">
     {#each monthNames as month, index}
       {@const totalForMonth = monthTotals[index]}
       {@const isActive = monthFilter === month}
@@ -32,10 +32,11 @@
         title="{month}: {totalForMonth}"
         onclick={() => onToggleMonth(month)}
       >
-        <div class="chart-value">{totalForMonth || ""}</div>
-        <div class="chart-track">
-          <span style:height={`${totalForMonth ? Math.max(8, (totalForMonth / maxMonthTotal) * 100) : 3}%`}></span>
-        </div>
+        <span class="chart-track">
+          <span class="bar" style:height={`${(totalForMonth / maxMonthTotal) * 100}%`}>
+            <span class="chart-value">{totalForMonth}</span>
+          </span>
+        </span>
         <small>{shortMonths[index]}</small>
       </button>
     {/each}

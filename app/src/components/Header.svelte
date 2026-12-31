@@ -1,20 +1,47 @@
-<header class="topbar">
-  <a class="brand" href="./" aria-label="Reading Log home">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H12v17H7.5A2.5 2.5 0 0 0 5 22V5.5Z" />
-        <path d="M19 5.5A2.5 2.5 0 0 0 16.5 3H12v17h4.5A2.5 2.5 0 0 1 19 22V5.5Z" />
-      </svg>
-    </span>
-    <strong>Reading Log</strong>
-  </a>
+<script>
+  import { onMount } from "svelte";
+  import BrandMark from "./BrandMark.svelte";
+  import ActivityIcon from "./ActivityIcon.svelte";
 
-  <nav aria-label="Primary navigation">
-    <a href="#overview">Overview</a>
-    <a href="#timeline">Timeline</a>
-    <a class="github-link" href="https://github.com/opsmon/personal-tracker" target="_blank" rel="noreferrer">
-      GitHub
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" /></svg>
+  const sections = ["Overview", "Activity", "Timeline"];
+  let current = "overview";
+  let light = document.documentElement.dataset.theme === "light";
+
+  function toggleTheme() {
+    light = !light;
+    const theme = light ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("opsmon-log-theme", theme); } catch { /* Storage is optional. */ }
+  }
+
+  onMount(() => {
+    const anchors = sections.map(name => document.getElementById(name.toLowerCase()));
+    function update() {
+      current = anchors.filter(section => section.getBoundingClientRect().top <= 125).at(-1)?.id || "overview";
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  });
+</script>
+
+<header class="topbar">
+  <div class="shell header-inner">
+    <a class="brand" href="#overview" aria-label="opsmon, Reading Log home">
+      <BrandMark />opsmon
     </a>
-  </nav>
+    <nav aria-label="Primary navigation">
+      {#each sections as name}
+        <a href="#{name.toLowerCase()}" aria-current={current === name.toLowerCase() ? "location" : undefined}>{name}</a>
+      {/each}
+    </nav>
+    <div class="tools">
+      <a class="github-link" href="https://github.com/opsmon/personal-tracker" target="_blank" rel="noreferrer">
+        GitHub <ActivityIcon name="external" />
+      </a>
+      <button class="theme" type="button" aria-label="Use {light ? 'dark' : 'light'} theme" onclick={toggleTheme}>
+        <ActivityIcon name={light ? "moon" : "sun"} />
+      </button>
+    </div>
+  </div>
 </header>

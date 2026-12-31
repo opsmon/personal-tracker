@@ -1,132 +1,35 @@
+.shell { width: min(1100px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
-  display: flex;
-  min-height: 58px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 0 max(24px, calc((100vw - 1180px) / 2));
+  z-index: 5;
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
-  background: rgba(250, 250, 252, 0.8);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 17px;
-  letter-spacing: -0.03em;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: grid;
-  width: 29px;
-  height: 29px;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--text);
-  color: #fff;
-}
-
-.brand-mark svg {
-  width: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-}
-
-.topbar nav {
+.header-inner, .brand, nav, .tools, .github-link, .section-heading, footer {
   display: flex;
   align-items: center;
-  gap: 27px;
 }
-
-.topbar nav a {
-  color: #424245;
-  font-size: 13px;
-  text-decoration: none;
+.header-inner, .section-heading, footer { justify-content: space-between; gap: 24px; }
+.header-inner { height: calc(var(--header) - 1px); }
+.brand { gap: 9px; font-size: 24px; font-weight: 680; letter-spacing: -.055em; }
+nav { gap: clamp(24px, 3vw, 42px); height: 100%; }
+nav a, .github-link { font-size: 15px; font-weight: 500; color: var(--muted); }
+nav a { display: flex; align-items: center; position: relative; height: 100%; }
+nav [aria-current]::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
 }
-
-.topbar nav a:hover {
-  color: var(--blue);
-}
-
-.github-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.github-link svg,
-.activity-links svg {
-  width: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-main,
-footer {
-  width: min(1180px, calc(100% - 48px));
-  margin: 0 auto;
-}
-.pulse,
-.glossary,
-.timeline-section {
-  padding: 95px 0 20px;
-}
-
-.section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 30px;
-  margin-bottom: 30px;
-}
-
-.section-heading h2 {
-  margin: 5px 0 0;
-  font-size: clamp(35px, 4.5vw, 52px);
-  line-height: 1.04;
-  letter-spacing: -0.05em;
-}
-
-.section-heading > p {
-  margin: 0 0 5px;
-  color: var(--subtle);
-  font-size: 13px;
-}
-footer {
-  display: flex;
-  min-height: 110px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  border-top: 1px solid var(--line);
-  color: var(--subtle);
-  font-size: 12px;
-}
-
-footer p {
-  margin: 0;
-}
-
-footer strong {
-  color: var(--text);
-}
-
-footer a {
-  text-decoration: none;
-}
-
-footer a:hover {
-  color: var(--blue);
-}
+nav a:hover, nav [aria-current], .github-link:hover, footer a:hover { color: var(--text); }
+.tools { gap: 18px; }
+.github-link { gap: 6px; min-height: 40px; }
+.github-link svg { width: 16px; }
+.theme { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 7px; }
+.theme svg { width: 21px; }
+.theme:hover { background: var(--surface); }
+.section-heading { margin-bottom: 28px; }
+footer { padding-block: 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
