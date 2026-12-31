@@ -2,7 +2,8 @@
   import { onMount, tick } from "svelte";
   import ActivityIcon from "./ActivityIcon.svelte";
 
-  const sections = ["Overview", "Activity", "Timeline"];
+  export let empty = false;
+  const sections = empty ? ["Overview", "Archive"] : ["Overview", "Activity", "Timeline"];
   let current = "overview";
   let light = document.documentElement.dataset.theme === "light";
 
@@ -44,7 +45,7 @@
 
 <header class="topbar">
   <div class="shell header-inner">
-    <a class="brand" href="#overview" aria-label="Reading Log home">
+    <a class="brand" href="./" aria-label="Reading Log home">
       <span class="brand-mark"><ActivityIcon name="book" /></span>Reading Log
     </a>
     <nav aria-label="Primary navigation">

@@ -10,7 +10,7 @@ function fixture(t) {
   const root = mkdtempSync(path.join(tmpdir(), "tracker-data-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const publicDirectory = path.join(root, "app/public");
-  const sourcePath = path.join(root, "content/courses/2026.md");
+  const sourcePath = path.join(root, "content/2026/courses.md");
   mkdirSync(path.join(publicDirectory, "certificates/2026"), { recursive: true });
   writeFileSync(path.join(publicDirectory, "certificates/2026/Cloud.ru certificate.pdf"), "%PDF-1.7");
   return { root, type: "courses", year: 2026, sourcePath, publicDirectory };
@@ -30,7 +30,7 @@ test("Markdown certificate links become public URLs and preserve provider metada
 test("filename mismatch, private files and unsupported schemes fail with the source line", (t) => {
   const options = fixture(t);
   for (const url of ["../../app/public/certificates/2026/Cloud_ru.pdf", "../../app/public/certificates/2026/cloud.ru%20certificate.pdf", "../../package.json", "javascript:alert", "//example.com/file"]) {
-    assert.throws(() => parseLog(`# 2026\n### October\n- ML - [certificate](${url})`, options), /2026\.md:3:/);
+    assert.throws(() => parseLog(`# 2026\n### October\n- ML - [certificate](${url})`, options), /courses\.md:3:/);
   }
 });
 
@@ -54,14 +54,14 @@ test("invalid headings and dates cannot silently drop or misgroup records", (t) 
 
 test("all yearly files are discovered and output is deterministic", (t) => {
   const { root } = fixture(t);
-  for (const type of ["books", "courses", "events", "webinars"]) {
-    mkdirSync(path.join(root, "content", type), { recursive: true });
+  for (const year of ["2026", "2027", "2028"]) {
+    mkdirSync(path.join(root, "content", year), { recursive: true });
   }
-  writeFileSync(path.join(root, "content/courses/2026.md"), "# 2026\n### October\n- Course (24.10.2026) - Provider");
-  writeFileSync(path.join(root, "content/books/2027.md"), "# 2027\n### January\n- Book - Author");
+  writeFileSync(path.join(root, "content/2026/courses.md"), "# 2026\n### October\n- Course (24.10.2026) - Provider");
+  writeFileSync(path.join(root, "content/2027/books.md"), "# 2027\n### January\n- Book - Author");
   const data = buildData(root);
-  assert.deepEqual(data.years, [2027, 2026]);
-  assert.equal(data.year, 2027);
+  assert.deepEqual(data.years, [2028, 2027, 2026]);
+  assert.equal(data.year, 2028);
   assert.equal(data.activities.length, 2);
   const output = path.join(root, "app/src/generated/activities.json");
   const before = readFileSync(output, "utf8");

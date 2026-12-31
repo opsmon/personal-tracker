@@ -42,3 +42,4 @@
 
 ### December
 - Machine Learning for Absolute Beginners: A Plain English Introduction - Oliver Theobald
+- Machine Learning System Design - Valerii Babushkin, Arseny Kravchenko [Manning](https://www.manning.com/books/machine-learning-system-design)

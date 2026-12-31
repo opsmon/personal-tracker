@@ -40,10 +40,6 @@
   }
   @keyframes roll-digit { from { transform: translateY(400%); } }
 
-  .waves > g {
-    translate: var(--drift, 0 0);
-    transition: translate 1.2s cubic-bezier(.18, .75, .23, 1);
-  }
   .hero::before {
     inset: -24px;
     translate: var(--drift, 0 0);

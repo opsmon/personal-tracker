@@ -1,6 +1,7 @@
 <script>
   import data from "./generated/activities.json";
   import MonthlyChart from "./components/MonthlyChart.svelte";
+  import Archive from "./components/Archive.svelte";
   import Glossary from "./components/Glossary.svelte";
   import Timeline from "./components/Timeline.svelte";
   import Footer from "./components/Footer.svelte";
@@ -10,14 +11,16 @@
   export let Overview;
   export let classic = false;
 
-  let year = data.year;
+  const requested = Number(new URLSearchParams(location.search).get("year"));
+  const year = data.years.includes(requested) ? requested : data.year;
+  const activities = data.activities.filter(activity => activity.year === year);
+  const empty = !activities.length && !classic;
   let monthFilter = null;
   let filter = "all";
   let query = "";
-  $: activities = data.activities.filter((activity) => activity.year === Number(year));
-  $: summary = summarize(activities);
-  $: total = activities.length;
-  $: monthTotals = Object.values(groupByMonth(activities)).map((items) => items.length);
+  const summary = summarize(activities);
+  const total = activities.length;
+  const monthTotals = Object.values(groupByMonth(activities)).map((items) => items.length);
 
   function selectCategory(category) {
     filter = category;
@@ -31,23 +34,27 @@
   }
 </script>
 
-<Header />
+<Header {empty} />
 <main>
-  <Overview {year} {summary} {total} {selectCategory} />
-  <div class="shell">
-    <MonthlyChart {classic} {monthTotals} {monthFilter} onToggleMonth={toggleMonth}>
-      {#if data.years.length > 1}
-        <select aria-label="Year" bind:value={year} onchange={() => monthFilter = null}>
-          {#each data.years as availableYear}
-            <option value={availableYear}>{availableYear}</option>
-          {/each}
-        </select>
-      {:else}
-        <span>{year}</span>
-      {/if}
-    </MonthlyChart>
-    <Glossary />
-    <Timeline {classic} {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
-  </div>
+  <Overview {year} years={data.years} {summary} {total} {selectCategory} />
+  {#if empty}
+    <Archive years={data.years} activities={data.activities} />
+  {:else}
+    <div class="shell">
+      <MonthlyChart {classic} {monthTotals} {monthFilter} onToggleMonth={toggleMonth}>
+        {#if classic && data.years.length > 1}
+          <select aria-label="Year" value={year} onchange={event => location.search = `?year=${event.currentTarget.value}`}>
+            {#each data.years as availableYear}
+              <option value={availableYear}>{availableYear}</option>
+            {/each}
+          </select>
+        {:else}
+          <span>{year}</span>
+        {/if}
+      </MonthlyChart>
+      <Glossary />
+      <Timeline {classic} {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
+    </div>
+  {/if}
 </main>
-<Footer {classic} />
+<Footer {classic} {year} />

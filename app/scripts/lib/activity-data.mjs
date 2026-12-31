@@ -92,20 +92,24 @@ export function parseLog(text, { type, year, sourcePath, publicDirectory }) {
 export function buildData(root = repositoryRoot) {
   const activities = [];
   const publicDirectory = path.join(root, "app/public");
-  for (const type of typeKeys) {
-    const directory = path.join(root, "content", type);
-    for (const filename of readdirSync(directory).filter((name) => /^\d{4}\.md$/.test(name)).sort()) {
-      const sourcePath = path.join(directory, filename);
+  const content = path.join(root, "content");
+  // A new year exists as soon as its logs do, even before the first entry.
+  const years = readdirSync(content, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && /^\d{4}$/.test(entry.name))
+    .map(entry => Number(entry.name)).sort((a, b) => b - a);
+  if (!years.length) throw new Error("No yearly folders found in content/");
+  for (const year of years) {
+    for (const type of typeKeys) {
+      const sourcePath = path.join(content, String(year), `${type}.md`);
+      if (!existsSync(sourcePath)) continue;
       activities.push(...parseLog(readFileSync(sourcePath, "utf8"), {
-        type, year: Number(filename.slice(0, 4)), sourcePath, publicDirectory
+        type, year, sourcePath, publicDirectory
       }));
     }
   }
-  if (!activities.length) throw new Error("No activities found in content/");
   activities.sort((a, b) => a.year - b.year || a.month_index - b.month_index
     || Number(a.date?.slice(0, 2) || 1) - Number(b.date?.slice(0, 2) || 1)
     || a.type.localeCompare(b.type) || a.title.localeCompare(b.title));
-  const years = [...new Set(activities.map((item) => item.year))].sort((a, b) => b - a);
   const payload = { year: years[0], years, activities };
   const output = path.join(root, "app/src/generated/activities.json");
   const serialized = `${JSON.stringify(payload, null, 2)}\n`;
