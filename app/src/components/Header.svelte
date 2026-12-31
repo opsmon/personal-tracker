@@ -3,7 +3,9 @@
   import ActivityIcon from "./ActivityIcon.svelte";
 
   export let empty = false;
-  const sections = empty ? ["Overview", "Archive"] : ["Overview", "Activity", "Timeline"];
+  export let homeYear;
+  export let changeYear;
+  $: sections = empty ? ["Overview", "Archive"] : ["Overview", "Activity", "Timeline"];
   let current = "overview";
   let light = document.documentElement.dataset.theme === "light";
 
@@ -33,8 +35,8 @@
   }
 
   onMount(() => {
-    const anchors = sections.map(name => document.getElementById(name.toLowerCase()));
     function update() {
+      const anchors = sections.map(name => document.getElementById(name.toLowerCase()));
       current = anchors.filter(section => section.getBoundingClientRect().top <= 125).at(-1)?.id || "overview";
     }
     update();
@@ -45,7 +47,7 @@
 
 <header class="topbar">
   <div class="shell header-inner">
-    <a class="brand" href="./" aria-label="Reading Log home">
+    <a class="brand" href="./" onclick={event => changeYear(homeYear, event.currentTarget.href, event)} aria-label="Reading Log home">
       <span class="brand-mark"><ActivityIcon name="book" /></span>Reading Log
     </a>
     <nav aria-label="Primary navigation">

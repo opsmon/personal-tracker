@@ -231,3 +231,57 @@ test("new year opens the archived journal and book without mixing totals", async
   await year.selectOption("2026");
   await expect(page.locator("#month-december")).toContainText("Valerii Babushkin");
 });
+
+test("archive cover opens and closes with keyboard and browser history", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("./?year=2027");
+  const folder = page.getByRole("link", { name: "Open 2026 archive" });
+  const back = page.getByRole("link", { name: "Back to 2027" });
+  const year = page.getByRole("combobox", { name: "Year" });
+  // Once 2027 has its own timeline there is no empty-year folder to animate.
+  await expect(year).toHaveValue("2027");
+  test.skip(await page.locator(".activity-card").count() > 0, "2027 has a timeline");
+  await expect(folder).toBeVisible();
+  await page.evaluate(() => {
+    window.folds = [];
+    document.addEventListener("animationstart", event => {
+      if (event.animationName === "unfold") window.folds.push(event.pseudoElement);
+    });
+  });
+  const settled = async (value) => {
+    await expect(year).toHaveValue(value);
+    await expect(page.locator("html")).not.toHaveAttribute("data-archive");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  };
+  await folder.focus();
+  await page.keyboard.press("Enter");
+  await settled("2026");
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await settled("2027");
+  await expect(folder).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goBack();
+  await settled("2026");
+  await expect(back).toBeVisible();
+  await page.goForward();
+  await settled("2027");
+  await expect(folder).toBeVisible();
+  const open = "::view-transition-old(cover)";
+  const close = "::view-transition-new(cover)";
+  expect(await page.evaluate(() => window.folds)).toEqual([open, close, open, close]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await folder.click();
+  await settled("2026");
+  await page.getByRole("searchbox").fill("Babushkin");
+  await page.getByRole("link", { name: "Reading Log home" }).click();
+  await settled("2027");
+  await folder.click();
+  await settled("2026");
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  expect(await page.evaluate(() => window.folds.length)).toBe(4);
+  expect(errors).toEqual([]);
+});
