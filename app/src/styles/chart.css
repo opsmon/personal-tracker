@@ -16,7 +16,8 @@
   border-bottom: 1px solid var(--outline);
   background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
 }
-.bar { position: relative; width: min(56%, 52px); background: var(--bar); border-radius: 4px 4px 0 0; }
+.bar { position: relative; width: min(56%, 52px); }
+.bar::before { content: ""; position: absolute; inset: 0; background: var(--bar); border-radius: 4px 4px 0 0; }
 .chart-value {
   position: absolute;
   left: 50%;
@@ -29,5 +30,5 @@
 }
 .chart-column small { display: block; margin-top: 12px; font-size: inherit; }
 .chart-column:is(:hover, .is-active, :focus-visible) { color: var(--text); }
-.chart-column:is(:hover, .is-active, :focus-visible) .bar { background: var(--text); }
+.chart-column:is(:hover, .is-active, :focus-visible) .bar::before { background: var(--text); }
 .chart-column.is-active small { font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }

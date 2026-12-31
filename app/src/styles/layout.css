@@ -26,13 +26,15 @@
 nav { margin-left: auto; gap: clamp(24px, 3vw, 42px); height: 100%; }
 nav a, .github-link { font-size: 15px; font-weight: 500; color: var(--muted); }
 nav a { display: flex; align-items: center; position: relative; height: 100%; }
-nav [aria-current]::after {
+nav a::after {
+  scale: 0 1;
   position: absolute;
   content: "";
   inset: auto 0 -1px;
   height: 2px;
   background: currentColor;
 }
+nav a:is([aria-current], :hover, :focus-visible)::after { scale: 1; }
 nav a:hover, nav [aria-current], .github-link:hover, footer a:hover { color: var(--text); }
 .tools { margin-left: 12px; gap: 18px; }
 .github-link { gap: 6px; min-height: 40px; }

@@ -53,5 +53,5 @@ h3 { font-size: 18px; line-height: 1.36; font-weight: 550; letter-spacing: -.025
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  a, button, .bar, .stat svg { transition: background-color .16s, color .16s, border-color .16s; }
+  a, button, .bar::before, .stat svg { transition: background-color .16s, color .16s, border-color .16s; }
 }

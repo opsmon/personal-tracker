@@ -118,3 +118,27 @@ test("classic template shares the log and works at its own address", async ({ pa
   await page.getByRole("link", { name: "Default view" }).click();
   await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
 });
+
+test("wave motion pauses outside the hero and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  const waves = page.locator(".waves animate");
+  await expect(waves.first()).toBeAttached();
+  const strand = page.locator(".waves path").first();
+  const length = () => strand.evaluate(path => path.getTotalLength());
+  const initial = await length();
+  await expect.poll(length).not.toBe(initial);
+  await page.getByRole("button", { name: "Use light theme" }).click();
+  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
+  await page.evaluate(() => document.querySelector("#activity").scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".chart")).toHaveClass(/entered/);
+  await expect(waves).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(waves.first()).toBeAttached();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(waves).toHaveCount(0);
+  await expect(page.locator(".hero h1 span").first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".hero h1")).toBeVisible();
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
