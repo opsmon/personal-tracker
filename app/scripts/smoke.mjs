@@ -26,11 +26,17 @@ try {
     await setTimeout(100);
   }
   assert.ok(ready, `Preview did not start: ${logs}`);
-  const response = await fetch(origin + base);
-  const html = await response.text();
-  assert.match(html, /<div id="app"><\/div>/);
-  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map((match) => match[1]);
-  assert.ok(assets.length >= 2, "Built JS and CSS are referenced");
+  const assets = new Set();
+  for (const route of [base, base + "classic/"]) {
+    const response = await fetch(origin + route);
+    assert.equal(response.status, 200, route);
+    const html = await response.text();
+    const index = route === base ? "index.html" : "classic/index.html";
+    assert.equal(html, readFileSync(path.join(appRoot, "dist", index), "utf8"), route);
+    const files = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg))"/g)].map((match) => match[1]);
+    assert.ok(files.some(file => file.endsWith(".js")) && files.some(file => file.endsWith(".css")), route);
+    for (const file of files) assets.add(file);
+  }
   for (const asset of assets) {
     assert.ok(asset.startsWith(base), `Asset outside configured base: ${asset}`);
     const assetResponse = await fetch(origin + asset);
@@ -51,7 +57,7 @@ try {
     assert.equal(sha256(bytes), sha256(source), `Published PDF differs from source: ${link}`);
     console.log(`200 PDF ${link} sha256:${sha256(bytes)}`);
   }
-  console.log(`Preview passed at ${base}: ${data.activities.length} activities, ${assets.length} assets, ${links.length} local certificates`);
+  console.log(`Preview passed at ${base}: ${data.activities.length} activities, ${assets.size} assets, ${links.length} local certificates`);
 } finally {
   server.kill("SIGTERM");
 }

@@ -49,14 +49,16 @@ test("mobile timeline fits the viewport", async ({ page }) => {
   await page.screenshot({ path: "test-results/mobile.png", fullPage: true });
 });
 
-test("opsmon overview, theme and layout across breakpoints", async ({ page }) => {
+test("neutral overview, theme and layout across breakpoints", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
-  await expect(page.locator(".portrait img")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reading Log home" })).toBeVisible();
+  await expect(page.locator(".topbar, .hero, footer").filter({ hasText: /opsmon|Sergey|Frolov|MLOps Engineer/i })).toHaveCount(0);
+  await expect(page.locator("#overview img")).toHaveCount(0);
+  await expect(page).toHaveTitle("Reading Log — Learning, tracked.");
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.fonts.check("610 80px Inter"))).toBeTruthy();
-  expect(await page.locator(".portrait img").evaluate(img => img.naturalWidth)).toBe(460);
-  for (const width of [1440, 1024, 768, 741, 600, 390, 320]) {
+  for (const width of [1440, 1024, 768, 741, 600, 581, 390, 376, 320]) {
     await page.setViewportSize({ width, height: 970 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
     if ([1440, 768, 390, 320].includes(width)) {
@@ -66,7 +68,10 @@ test("opsmon overview, theme and layout across breakpoints", async ({ page }) =>
   await page.getByRole("button", { name: "Use light theme" }).click();
   await page.reload();
   await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
-  await expect(page.locator(".hero")).toHaveCSS("background-color", "rgb(12, 12, 12)");
+  await expect(page.locator(".hero")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.screenshot({ path: "test-results/overview-light.png" });
+  await page.setViewportSize({ width: 320, height: 970 });
   await page.locator(".glossary summary").click();
   await expect(page.locator(".glossary article[lang=ru]")).toBeVisible();
   await page.getByRole("button", { name: /^Show October filter/ }).click();
@@ -85,4 +90,31 @@ test("opsmon overview, theme and layout across breakpoints", async ({ page }) =>
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await page.getByRole("navigation").getByText("Timeline").click();
   await page.screenshot({ path: "test-results/timeline-dark.png" });
+});
+
+test("classic template shares the log and works at its own address", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Use light theme" }).click();
+  const titles = await page.locator(".activity-card h3").allTextContents();
+  const certificate = await page.locator('a[href*="/certificates/"]').first().getAttribute("href");
+  await page.getByRole("link", { name: "Classic view" }).click();
+  await expect(page).toHaveURL(/\/classic\/$/);
+  await page.reload();
+  await expect(page).toHaveTitle("Reading Log · Classic");
+  await expect(page.locator(".activity-card h3")).toHaveText(titles);
+  await expect(page.locator("h1 span")).toHaveCSS("color", "rgb(0, 113, 227)");
+  for (const width of [1440, 1024, 851, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 950 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+    if ([1440, 390].includes(width)) await page.screenshot({ path: `test-results/classic-${width}.png` });
+  }
+  await expect(page.locator('a[href*="/certificates/"]').first()).toHaveAttribute("href", certificate);
+  expect((await request.get(certificate)).status()).toBe(200);
+  await page.getByRole("button", { name: /^Show October filter/ }).click();
+  await expect(page.locator(".month-label > span")).toHaveText(["October"]);
+  await page.getByRole("searchbox").fill("Cloud.ru");
+  await expect(page.getByRole("heading", { name: "ML in production", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Default view" }).click();
+  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
 });

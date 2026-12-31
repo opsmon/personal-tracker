@@ -1,12 +1,14 @@
 <script>
   import data from "./generated/activities.json";
-  import Header from "./components/Header.svelte";
-  import Overview from "./components/Overview.svelte";
   import MonthlyChart from "./components/MonthlyChart.svelte";
   import Glossary from "./components/Glossary.svelte";
   import Timeline from "./components/Timeline.svelte";
   import Footer from "./components/Footer.svelte";
   import { groupByMonth, summarize } from "./lib/catalog.js";
+
+  export let Header;
+  export let Overview;
+  export let classic = false;
 
   let year = data.year;
   let monthFilter = null;
@@ -33,7 +35,7 @@
 <main>
   <Overview {year} {summary} {total} {selectCategory} />
   <div class="shell">
-    <MonthlyChart {monthTotals} {monthFilter} onToggleMonth={toggleMonth}>
+    <MonthlyChart {classic} {monthTotals} {monthFilter} onToggleMonth={toggleMonth}>
       {#if data.years.length > 1}
         <select aria-label="Year" bind:value={year} onchange={() => monthFilter = null}>
           {#each data.years as availableYear}
@@ -48,4 +50,4 @@
     <Timeline {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
   </div>
 </main>
-<Footer />
+<Footer {classic} />

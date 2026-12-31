@@ -1,51 +1,75 @@
 .hero {
-  background: #0c0c0c url("../assets/sky.svg") center / cover;
-  color: #fafafa;
-  border-bottom: 1px solid #2b2b2b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bg);
+  text-align: center;
+  border-bottom: 1px solid var(--line);
 }
-.hero-inner { display: grid; grid-template-columns: 56% 44%; align-items: center; }
-.hero-copy { padding: 56px 0; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/sky.svg") center / cover;
+  z-index: -1;
+  mask-image: linear-gradient(to right, black, transparent 43% 57%, black);
+}
+:root[data-theme="light"] .hero::before { filter: invert(1); }
+.waves {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: .55;
+  fill: none;
+  mask-image: linear-gradient(to right, black, transparent 34% 66%, black);
+}
+.hero-copy { padding-block: clamp(52px, 5vw, 74px); }
 .eyebrow {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   font-size: 15px;
-  color: #ddd;
+  color: var(--muted);
   font-weight: 500;
   letter-spacing: .025em;
 }
-.eyebrow::before { content: ""; width: 36px; height: 1px; background: #aaa; margin-right: 4px; }
+.eyebrow span { color: var(--text); }
 h1 {
-  margin: 18px 0 20px -.045em;
-  font-size: clamp(56px, 6.3vw, 80px);
+  margin: 20px 0;
+  font-size: clamp(64px, 6.3vw, 88px);
   font-weight: 610;
-  line-height: 1.04;
+  line-height: 1;
   letter-spacing: -.055em;
 }
-.lead { color: #bcbcbc; font-size: clamp(17px, 1.5vw, 20px); letter-spacing: -.015em; max-width: 23em; text-wrap: balance; }
+h1 span { color: var(--muted); }
+.lead {
+  color: var(--muted);
+  font-size: clamp(17px, 1.5vw, 20px);
+  letter-spacing: -.015em;
+  max-width: 26em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
 .primary {
   margin-top: 30px;
   display: inline-flex;
   gap: 18px;
   align-items: center;
   min-height: 48px;
-  background: #fafafa;
-  color: #0c0c0c;
+  background: var(--text);
+  color: var(--bg);
   padding: 0 22px;
   border-radius: 8px;
   font-size: 15px;
   font-weight: 560;
 }
 .primary svg { width: 19px; }
-.primary:hover { background: #ddd; }
-.primary:focus-visible { outline-color: white; }
-.portrait {
-  align-self: end;
-  mask-image: linear-gradient(90deg, transparent, black 17%, black 78%, transparent),
-    linear-gradient(transparent, black 6%, black 84%, #0005);
-  mask-composite: intersect;
-}
-.portrait img { width: 100%; height: auto; display: block; }
+.primary:hover { background: var(--muted); }
 .stats {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

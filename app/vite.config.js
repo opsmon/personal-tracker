@@ -6,7 +6,16 @@ import { buildData, repositoryRoot, appRoot } from "./scripts/lib/activity-data.
 export default defineConfig({
   root: appRoot,
   base: process.env.SITE_BASE_PATH || "/personal-tracker/",
-  build: { outDir: path.join(appRoot, "dist"), emptyOutDir: true },
+  build: {
+    outDir: path.join(appRoot, "dist"),
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        log: path.join(appRoot, "index.html"),
+        classic: path.join(appRoot, "classic/index.html")
+      }
+    }
+  },
   plugins: [
     {
       name: "activity-data",

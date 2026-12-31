@@ -1,6 +1,7 @@
 <script>
   import { monthNames, pluralize } from "../lib/catalog.js";
   export let monthTotals;
+  export let classic = false;
   export let monthFilter;
   export let onToggleMonth;
   const shortMonths = monthNames.map((month) => month.slice(0, 3));
@@ -13,7 +14,10 @@
 
 <section id="activity" class="pulse" aria-labelledby="pulse-title">
   <div class="section-heading">
-    <h2 id="pulse-title">Monthly activity</h2>
+    <div>
+      {#if classic}<p class="section-kicker">Year at a glance</p>{/if}
+      <h2 id="pulse-title">{classic ? "A steady learning pulse." : "Monthly activity"}</h2>
+    </div>
     <div class="period">
       <span>{activeMonthsLabel}</span>
       <slot />
