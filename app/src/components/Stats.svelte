@@ -23,12 +23,12 @@
       <span>{label}</span>
     {/snippet}
     {#if selectCategory}
-      <a class="stat" style:--order={index} href="#timeline" onclick={() => selectCategory(type)}
+      <a class="stat" style:--order={index} style:--metric={`stat-${type}`} href="#timeline" onclick={() => selectCategory(type)}
         aria-label="View {count} {label.toLowerCase()}">
         {@render metric()}
       </a>
     {:else}
-      <div class="stat" style:--order={index}>{@render metric()}</div>
+      <div class="stat" style:--order={index} style:--metric={`stat-${type}`}>{@render metric()}</div>
     {/if}
   {/each}
 </div>
