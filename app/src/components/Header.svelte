@@ -1,6 +1,5 @@
 <script>
   import { onMount } from "svelte";
-  import BrandMark from "./BrandMark.svelte";
   import ActivityIcon from "./ActivityIcon.svelte";
 
   const sections = ["Overview", "Activity", "Timeline"];
@@ -27,8 +26,8 @@
 
 <header class="topbar">
   <div class="shell header-inner">
-    <a class="brand" href="#overview" aria-label="opsmon, Reading Log home">
-      <BrandMark />opsmon
+    <a class="brand" href="#overview" aria-label="Reading Log home">
+      <span class="brand-mark"><ActivityIcon name="book" /></span>Reading Log
     </a>
     <nav aria-label="Primary navigation">
       {#each sections as name}

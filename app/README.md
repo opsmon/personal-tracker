@@ -84,3 +84,9 @@ same `SITE_BASE_PATH` for build and preview:
 SITE_BASE_PATH=/ npm run build
 SITE_BASE_PATH=/ npm run preview
 ```
+
+## Templates
+
+The default view at `/personal-tracker/` uses a neutral book mark, centered layout and monochrome themes. The footer links to the original light design at [Classic view](https://opsmon.github.io/personal-tracker/classic/). Both paths also work under the configured `SITE_BASE_PATH`.
+
+Edit the classic header, overview and styles in [classic/](classic/). Both entry points mount [App.svelte](src/App.svelte) and share the activity data, timeline, search, chart, glossary and certificates. Run the same dev and build commands for both views. The [previous portrait design](https://github.com/opsmon/personal-tracker/tree/be322e0e9d23246a325e49cb5f6593a71f74fcbd/app) remains available in Git history.

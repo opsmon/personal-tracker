@@ -12,8 +12,18 @@
 }
 .header-inner, .section-heading, footer { justify-content: space-between; gap: 24px; }
 .header-inner { height: calc(var(--header) - 1px); }
-.brand { gap: 9px; font-size: 24px; font-weight: 680; letter-spacing: -.055em; }
-nav { gap: clamp(24px, 3vw, 42px); height: 100%; }
+.brand { gap: 10px; font-size: 20px; font-weight: 630; letter-spacing: -.045em; white-space: nowrap; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+}
+.brand-mark svg { width: 21px; height: 21px; }
+nav { margin-left: auto; gap: clamp(24px, 3vw, 42px); height: 100%; }
 nav a, .github-link { font-size: 15px; font-weight: 500; color: var(--muted); }
 nav a { display: flex; align-items: center; position: relative; height: 100%; }
 nav [aria-current]::after {
@@ -24,7 +34,7 @@ nav [aria-current]::after {
   background: currentColor;
 }
 nav a:hover, nav [aria-current], .github-link:hover, footer a:hover { color: var(--text); }
-.tools { gap: 18px; }
+.tools { margin-left: 12px; gap: 18px; }
 .github-link { gap: 6px; min-height: 40px; }
 .github-link svg { width: 16px; }
 .theme { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 7px; }

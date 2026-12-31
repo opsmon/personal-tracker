@@ -5,7 +5,7 @@
   $: type = typeCopy[activity.type];
 </script>
 
-<article class="activity-card">
+<article class="activity-card" data-category={activity.type}>
   <span class="activity-icon" aria-hidden="true">
     <ActivityIcon name={type.icon} />
   </span>
