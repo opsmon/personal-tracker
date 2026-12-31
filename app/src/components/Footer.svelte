@@ -1,4 +1,4 @@
-<footer>
-  <p><strong>Reading Log</strong> · Small steps, compounded.</p>
-  <a href="https://github.com/opsmon/personal-tracker" target="_blank" rel="noreferrer">View source on GitHub</a>
+<footer class="shell">
+  <p>Sergey Frolov · <a href="https://github.com/opsmon/personal-tracker" target="_blank" rel="noreferrer">GitHub</a></p>
+  <a href="#overview">Back to top ↑</a>
 </footer>

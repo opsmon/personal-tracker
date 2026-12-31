@@ -6,12 +6,12 @@
 </script>
 
 <article class="activity-card">
-  <span class="activity-icon {type.className}-icon" aria-hidden="true">
+  <span class="activity-icon" aria-hidden="true">
     <ActivityIcon name={type.icon} />
   </span>
   <div class="activity-body">
     <div class="activity-meta">
-      <span class="type-label {type.className}-text">{type.singular}</span>
+      <span class="type-label">{type.singular}</span>
       {#if activity.date}
         <time>{activity.date}</time>
       {/if}

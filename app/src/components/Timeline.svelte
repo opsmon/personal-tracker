@@ -8,8 +8,8 @@
   export let total;
   export let monthFilter;
   const filters = ["all", ...typeKeys];
-  let filter = "all";
-  let query = "";
+  export let filter;
+  export let query;
   let searchInput;
 
   $: filteredActivities = filterActivities(activities, { filter, query, month: monthFilter });
@@ -32,18 +32,15 @@
 </script>
 
 <section class="timeline-section" id="timeline" aria-labelledby="timeline-title">
-  <div class="section-heading timeline-heading">
-    <div>
-      <p class="section-kicker">Activity</p>
-      <h2 id="timeline-title">The year in detail.</h2>
-    </div>
+  <div class="section-heading">
+    <h2 id="timeline-title">Timeline</h2>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="6.75"></circle>
         <path d="m16 16 4.25 4.25"></path>
       </svg>
       <span class="sr-only">Search activities</span>
-      <input bind:this={searchInput} bind:value={query} type="search" placeholder="Search titles, authors, providers…" autocomplete="off">
+      <input bind:this={searchInput} bind:value={query} type="search" placeholder="Search activities…" autocomplete="off">
     </label>
   </div>
 
@@ -62,6 +59,11 @@
     {/each}
   </div>
 
+  {#if monthFilter}
+    <button type="button" class="month-reset" onclick={() => monthFilter = null} aria-label="Remove {monthFilter} filter">
+      {monthFilter} <span aria-hidden="true">×</span>
+    </button>
+  {/if}
   <div class="timeline" aria-live="polite">
     {#each monthNames as month}
       {@const activities = activitiesByMonth[month]}

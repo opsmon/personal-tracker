@@ -2,10 +2,11 @@
   export let name;
 
   const paths = {
-    book: [
-      "M12 6.5C9.3 4.7 5.9 4.5 3 5.5v13c2.9-1 6.3-.8 9 1 2.7-1.8 6.1-2 9-1v-13c-2.9-1-6.3-.8-9 1Z",
-      "M12 6.5v13"
-    ],
+    down: ["M12 4v16m-7-7 7 7 7-7"],
+    external: ["M5 19 19 5 M6 5h13v13"],
+    sun: ["M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"],
+    moon: ["M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"],
+    book: ["M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14"],
     graduation: [
       "m3 9 9-5 9 5-9 5-9-5Z",
       "M7 11.2V16c2.7 2.6 7.3 2.6 10 0v-4.8",
@@ -36,7 +37,7 @@
   viewBox="0 0 24 24"
   fill="none"
   stroke="currentColor"
-  stroke-width="1.8"
+  stroke-width="1.65"
   stroke-linecap="round"
   stroke-linejoin="round"
   aria-hidden="true"

@@ -1,10 +1,5 @@
-<section class="glossary" aria-labelledby="glossary-title">
-  <div class="section-heading">
-    <div>
-      <p class="section-kicker">Glossary / Глоссарий</p>
-      <h2 id="glossary-title">What counts as a course.</h2>
-    </div>
-  </div>
+<details class="glossary">
+  <summary>What counts as a course? <span lang="ru">Что считается курсом?</span></summary>
   <div class="glossary-grid">
     <article>
       <h3>Courses</h3>
@@ -25,4 +20,4 @@
       </p>
     </article>
   </div>
-</section>
+</details>

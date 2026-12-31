@@ -48,3 +48,41 @@ test("mobile timeline fits the viewport", async ({ page }) => {
   await expect(page.locator(".activity-card").first()).toBeVisible();
   await page.screenshot({ path: "test-results/mobile.png", fullPage: true });
 });
+
+test("opsmon overview, theme and layout across breakpoints", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await expect(page.locator(".portrait img")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check("610 80px Inter"))).toBeTruthy();
+  expect(await page.locator(".portrait img").evaluate(img => img.naturalWidth)).toBe(460);
+  for (const width of [1440, 1024, 768, 741, 600, 390, 320]) {
+    await page.setViewportSize({ width, height: 970 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBeLessThanOrEqual(width);
+    if ([1440, 768, 390, 320].includes(width)) {
+      await page.screenshot({ path: `test-results/overview-${width}.png` });
+    }
+  }
+  await page.getByRole("button", { name: "Use light theme" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
+  await expect(page.locator(".hero")).toHaveCSS("background-color", "rgb(12, 12, 12)");
+  await page.locator(".glossary summary").click();
+  await expect(page.locator(".glossary article[lang=ru]")).toBeVisible();
+  await page.getByRole("button", { name: /^Show October filter/ }).click();
+  await page.getByRole("button", { name: "Remove October filter" }).click();
+  await expect(page.locator(".month-group")).not.toHaveCount(1);
+  await page.getByRole("searchbox").fill("no-matching-activity-xyz");
+  await page.locator(".stat").filter({ hasText: "Books read" }).click();
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await expect(page.locator(".activity-card .type-label").first()).toHaveText("Book");
+  await expect(page.locator(".activity-card .type-label")).toHaveText(
+    Array(await page.locator(".activity-card").count()).fill("Book")
+  );
+  await expect(page).toHaveURL(/#timeline$/);
+  await page.screenshot({ path: "test-results/timeline-light.png" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("button", { name: "Use dark theme" }).click();
+  await page.getByRole("navigation").getByText("Timeline").click();
+  await page.screenshot({ path: "test-results/timeline-dark.png" });
+});
