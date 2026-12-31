@@ -4,6 +4,7 @@
   import { monthNames, typeCopy, typeKeys, filterActivities, groupByMonth } from "../lib/catalog.js";
 
   export let activities;
+  export let classic = false;
   export let summary;
   export let total;
   export let monthFilter;
@@ -17,6 +18,45 @@
 
   function badgeFor(type) {
     return type === "all" ? total : summary[type] || 0;
+  }
+
+  function revealResults(node) {
+    if (classic) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    let animations = [];
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+    }
+
+    function update() {
+      stop();
+      if (reduce.matches) return;
+      frame = requestAnimationFrame(() => {
+        // Only animate the first screen of results, never the entire year.
+        for (const row of node.querySelectorAll(".activity-card")) {
+          const box = row.getBoundingClientRect();
+          if (box.top >= innerHeight || animations.length === 7) break;
+          if (box.bottom <= 0) continue;
+          animations.push(row.animate(
+            [{ opacity: .2, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }],
+            { duration: 360, delay: animations.length * 38, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }
+          ));
+        }
+      });
+    }
+
+    reduce.addEventListener("change", stop);
+    return {
+      update,
+      destroy() {
+        stop();
+        reduce.removeEventListener("change", stop);
+      }
+    };
   }
 
   onMount(() => {
@@ -64,7 +104,7 @@
       {monthFilter} <span aria-hidden="true">×</span>
     </button>
   {/if}
-  <div class="timeline" aria-live="polite">
+  <div class="timeline" aria-live="polite" use:revealResults={[filter, monthFilter]}>
     {#each monthNames as month}
       {@const activities = activitiesByMonth[month]}
       {#if activities.length}

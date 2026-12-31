@@ -25,6 +25,20 @@
   .lead { animation-delay: 210ms; }
   .primary { animation-delay: 270ms; }
   .stat { animation-delay: calc(300ms + 45ms * var(--order)); }
+  .stat strong { display: flex; overflow: clip; font-variant-numeric: tabular-nums; }
+  .stat b {
+    position: relative;
+    animation: roll-digit .76s cubic-bezier(.22,.65,.18,1) backwards;
+    animation-delay: calc(320ms + 45ms * var(--order) + 85ms * var(--place));
+  }
+  .stat b::before {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    content: attr(data-reel);
+    white-space: pre;
+  }
+  @keyframes roll-digit { from { transform: translateY(400%); } }
 
   .waves > g {
     translate: var(--drift, 0 0);
@@ -60,6 +74,18 @@
   }
   @keyframes label-in { from { opacity: 0; translate: 0 5px; } }
   .chart-column:is(:hover, :focus-visible) .chart-value { translate: 0 -4px; }
+  .bar::before {
+    transition: scale .35s var(--ease-out), opacity .3s, background-color .22s;
+  }
+  .chart:has(:hover, :focus-visible) .chart-column:not(:hover, :focus-visible, .is-active) .bar::before {
+    opacity: .56;
+  }
+  .chart-column:is(:hover, :focus-visible) .bar::before { scale: 1.16 1; }
+  .chart-column:is(:hover, :focus-visible) + .chart-column .bar::before,
+  .chart-column:has(+ :is(:hover, :focus-visible)) .bar::before {
+    scale: 1.07 1;
+    background: var(--text);
+  }
 
   nav a::after, .theme svg, .primary svg, .chart-value, .activity-links svg,
   .github-link svg, .activity-icon, .stat strong, .brand-mark, .filter {
@@ -71,12 +97,58 @@
   .primary:is(:hover, :focus-visible) svg { translate: 0 3px; }
   .stat:is(:hover, :focus-visible) strong { translate: 0 -3px; }
   .filter:active { scale: .96; }
+  /* Invert the label together with the fill as it sweeps across the button. */
+  @media (forced-colors: none) {
+    .filter, .filter.is-active {
+      position: relative;
+      isolation: isolate;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .filter.is-active { border-color: var(--bg); }
+    .filter::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: inherit;
+      background: white;
+      mix-blend-mode: difference;
+      transform-origin: left;
+      scale: 0 1;
+      transition: scale .34s var(--ease-out);
+    }
+    .filter:has(~ .is-active)::after { transform-origin: right; }
+    .filter.is-active::after { scale: 1; }
+  }
   .activity-links a:is(:hover, :focus-visible) svg,
   .github-link:is(:hover, :focus-visible) svg { translate: 2px -2px; }
   .activity-card:is(:hover, :focus-within) .activity-icon { color: var(--text); translate: 0 -2px; }
   .glossary[open] .glossary-grid { animation: rise .38s var(--ease-out); }
 
   @supports (animation-timeline: view()) {
+    /* Track the portion of the month passing under its sticky heading. */
+    .month-group {
+      view-timeline-name: --month;
+      view-timeline-inset: var(--header) calc(100% - var(--header) - 56px);
+    }
+    .month-label { z-index: 1; }
+    .month-label::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      max-width: 80%;
+      height: 2px;
+      background: var(--text);
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: --month;
+      animation-range: contain;
+    }
+    @media (max-width: 740px) {
+      .month-label::after { max-width: none; }
+    }
+    @keyframes progress { from { scale: 0 1; } to { scale: 1; } }
     .activity-card:not(:focus-within) {
       animation: enter-row linear backwards;
       animation-timeline: view();

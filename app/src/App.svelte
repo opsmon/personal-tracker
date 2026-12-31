@@ -47,7 +47,7 @@
       {/if}
     </MonthlyChart>
     <Glossary />
-    <Timeline {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
+    <Timeline {classic} {activities} {summary} {total} bind:filter bind:query bind:monthFilter />
   </div>
 </main>
 <Footer {classic} />

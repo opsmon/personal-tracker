@@ -7,6 +7,11 @@
   export let total;
   export let selectCategory;
 
+  function reel(digit) {
+    const end = Number(digit);
+    return [0, (end + 7) % 10, (end + 8) % 10, (end + 9) % 10].join("\n");
+  }
+
   function followPointer(event) {
     if (event.pointerType !== "mouse" || !motion.matches) return;
     const hero = event.currentTarget;
@@ -37,7 +42,9 @@
       {@const label = type === "all" ? "Total activities" : typeCopy[type].statLabel}
       <a class="stat" style:--order={index} href="#timeline" onclick={() => selectCategory(type)} aria-label="View {count} {label.toLowerCase()}">
         <ActivityIcon name={type === "all" ? "chart" : typeCopy[type].icon} />
-        <strong>{count}</strong>
+        <strong aria-hidden="true">
+          {#each String(count) as digit, place}<b data-reel={reel(digit)} style:--place={place}>{digit}</b>{/each}
+        </strong>
         <span>{label}</span>
       </a>
     {/each}

@@ -88,6 +88,7 @@ h1 span:last-child { color: var(--muted); }
 .stat + .stat { border-left: 1px solid var(--line); }
 .stat svg { color: var(--muted); }
 .stat strong { font-size: 36px; line-height: 1.2; letter-spacing: -.05em; font-weight: 600; }
+.stat b { font-weight: inherit; }
 .stat span { grid-column: 2; font-size: 14px; color: var(--muted); }
 .stat:hover :is(span, svg) { color: var(--text); }
 .stat:hover span { text-decoration: underline; text-underline-offset: 4px; }

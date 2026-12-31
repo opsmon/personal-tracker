@@ -142,3 +142,48 @@ test("wave motion pauses outside the hero and respects reduced motion", async ({
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("summary, filters and month progress respect motion preferences", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  const digit = page.locator(".stat b").first();
+  await expect(digit).toHaveCSS("animation-name", "roll-digit");
+  const cards = page.locator(".activity-card");
+  await expect(page.locator(".stat strong").first()).toHaveText(String(await cards.count()));
+
+  const filters = page.locator(".filters");
+  await filters.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+  const revealCount = () => filters.evaluate(async node => {
+    node.querySelector(".filter:not(.is-active)").click();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return document.getAnimations().filter(animation =>
+      animation.constructor === Animation && animation.effect.target.matches(".activity-card")
+    ).length;
+  });
+  const visible = await revealCount();
+  expect(visible).toBeGreaterThan(0);
+  expect(visible).toBeLessThan(await cards.count());
+
+  const month = page.locator(".month-group").first();
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await month.evaluate(node => {
+      const header = document.querySelector(".topbar").offsetHeight;
+      const label = node.querySelector(".month-label").offsetHeight;
+      const top = scrollY + node.getBoundingClientRect().top - header + (node.offsetHeight - label) / 2;
+      window.scrollTo({ top, behavior: "instant" });
+    });
+    await expect.poll(() => month.evaluate(node =>
+      parseFloat(getComputedStyle(node.querySelector(".month-label"), "::after").scale)
+    )).toBeCloseTo(.5, 1);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(digit).toHaveCSS("animation-name", "none");
+  await filters.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+  expect(await revealCount()).toBe(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./classic/");
+  await filters.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+  expect(await revealCount()).toBe(0);
+});
