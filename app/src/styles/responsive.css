@@ -37,7 +37,7 @@
   .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .chart-column { font-size: 12px; }
   .chart-column small { font-size: 11px; }
-  .bar { border-radius: 2px 2px 0 0; }
+  .bar::before { border-radius: 2px 2px 0 0; }
   .glossary summary span { display: block; margin-left: 1.1em; }
   .glossary-grid { grid-template-columns: 1fr; gap: 18px; }
   .search { width: 100%; }

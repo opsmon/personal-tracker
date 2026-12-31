@@ -1,16 +1,34 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import ActivityIcon from "./ActivityIcon.svelte";
 
   const sections = ["Overview", "Activity", "Timeline"];
   let current = "overview";
   let light = document.documentElement.dataset.theme === "light";
 
-  function toggleTheme() {
+  function applyTheme() {
     light = !light;
     const theme = light ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("opsmon-log-theme", theme); } catch { /* Storage is optional. */ }
+  }
+
+  function toggleTheme(event) {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme();
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const root = document.documentElement;
+    root.style.setProperty("--origin", `${x}px ${y}px`);
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty("--radius", `${Math.ceil(radius)}px`);
+    document.startViewTransition(() => {
+      applyTheme();
+      return tick();
+    });
   }
 
   onMount(() => {

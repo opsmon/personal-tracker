@@ -46,7 +46,8 @@ h1 {
   line-height: 1;
   letter-spacing: -.055em;
 }
-h1 span { color: var(--muted); }
+h1 span { display: block; }
+h1 span:last-child { color: var(--muted); }
 .lead {
   color: var(--muted);
   font-size: clamp(17px, 1.5vw, 20px);
