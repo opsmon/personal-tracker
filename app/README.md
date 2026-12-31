@@ -37,8 +37,11 @@ certificate files produce an error with the source file and line number.
 
 ## Updating the tracker
 
-From the repository root, edit `content/<category>/<year>.md`. To add another year, create the same yearly
-file in any category; the dashboard discovers years and shows a year selector.
+Edit `content/<year>/<category>.md` in the repository. Start a year with a
+four-digit folder and logs named `books.md`, `courses.md`, `events.md` and
+`webinars.md`. Begin each log with a year heading and use English month headings.
+The newest year opens by default. Until its first entry the dashboard shows
+archive folders with previous totals. Use `?year=2026` to link to a specific year.
 
 Put certificates in `app/public/certificates/<year>/` and link them from the log
 using a real repository-relative path, for example:

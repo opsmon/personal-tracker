@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("dashboard filters, search, keyboard shortcut and every local certificate", async ({ page, request }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("./");
+  await page.goto("./?year=2026");
   await expect(page.getByRole("heading", { name: "Learning, tracked." })).toBeVisible();
   const cards = page.locator(".activity-card");
   const allCount = await cards.count();
@@ -41,7 +41,7 @@ test("dashboard filters, search, keyboard shortcut and every local certificate",
 
 test("mobile timeline fits the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await page.goto("./?year=2026");
   await expect(page.getByRole("heading", { name: "Learning, tracked." })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("searchbox").fill("Cloud.ru");
@@ -51,7 +51,7 @@ test("mobile timeline fits the viewport", async ({ page }) => {
 
 test("neutral overview, theme and layout across breakpoints", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./?year=2026");
   await expect(page.getByRole("link", { name: "Reading Log home" })).toBeVisible();
   await expect(page.locator(".topbar, .hero, footer").filter({ hasText: /opsmon|Sergey|Frolov|MLOps Engineer/i })).toHaveCount(0);
   await expect(page.locator("#overview img")).toHaveCount(0);
@@ -94,12 +94,12 @@ test("neutral overview, theme and layout across breakpoints", async ({ page }) =
 
 test("classic template shares the log and works at its own address", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./?year=2026");
   await page.getByRole("button", { name: "Use light theme" }).click();
   const titles = await page.locator(".activity-card h3").allTextContents();
   const certificate = await page.locator('a[href*="/certificates/"]').first().getAttribute("href");
   await page.getByRole("link", { name: "Classic view" }).click();
-  await expect(page).toHaveURL(/\/classic\/$/);
+  await expect(page).toHaveURL(/\/classic\/\?year=2026$/);
   await page.reload();
   await expect(page).toHaveTitle("Reading Log · Classic");
   await expect(page.locator(".activity-card h3")).toHaveText(titles);
@@ -121,13 +121,23 @@ test("classic template shares the log and works at its own address", async ({ pa
 
 test("wave motion pauses outside the hero and respects reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("./");
-  const waves = page.locator(".waves animate");
+  await page.goto("./?year=2026");
+  const waves = page.locator(".waves .glint");
   await expect(waves.first()).toBeAttached();
   const strand = page.locator(".waves path").first();
   const length = () => strand.evaluate(path => path.getTotalLength());
   const initial = await length();
   await expect.poll(length).not.toBe(initial);
+  const right = page.locator(".waves path").last();
+  const hero = await page.locator(".hero").boundingBox();
+  await page.mouse.move(150, hero.y + 120);
+  await expect(strand).toHaveAttribute("d", /Q/);
+  await expect(right).toHaveAttribute("d", /C/);
+  await page.mouse.move(hero.width - 120, hero.y + 260);
+  await expect(right).toHaveAttribute("d", /Q/);
+  await expect(strand).toHaveAttribute("d", /C/);
+  await page.mouse.move(10, 15);
+  await expect(right).toHaveAttribute("d", /C/);
   await page.getByRole("button", { name: "Use light theme" }).click();
   await expect(page.getByRole("button", { name: "Use dark theme" })).toBeVisible();
   await page.evaluate(() => document.querySelector("#activity").scrollIntoView({ behavior: "instant" }));
@@ -137,6 +147,8 @@ test("wave motion pauses outside the hero and respects reduced motion", async ({
   await expect(waves.first()).toBeAttached();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(waves).toHaveCount(0);
+  await page.mouse.move(150, hero.y + 120);
+  await expect(strand).toHaveAttribute("d", /C/);
   await expect(page.locator(".hero h1 span").first()).toHaveCSS("animation-name", "none");
   await expect(page.locator(".hero h1")).toBeVisible();
   await page.getByRole("button", { name: "Use dark theme" }).click();
@@ -145,7 +157,7 @@ test("wave motion pauses outside the hero and respects reduced motion", async ({
 
 test("summary, filters and month progress respect motion preferences", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("./");
+  await page.goto("./?year=2026");
   const digit = page.locator(".stat b").first();
   await expect(digit).toHaveCSS("animation-name", "roll-digit");
   const cards = page.locator(".activity-card");
@@ -183,7 +195,39 @@ test("summary, filters and month progress respect motion preferences", async ({ 
   await filters.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
   expect(await revealCount()).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("./classic/");
+  await page.goto("./classic/?year=2026");
   await filters.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
   expect(await revealCount()).toBe(0);
+});
+
+test("new year opens the archived journal and book without mixing totals", async ({ page }) => {
+  await page.goto("./");
+  const year = page.getByRole("combobox", { name: "Year" });
+  await expect(year).toBeVisible();
+  if (await page.locator(".folder").count()) {
+    const folder = page.getByRole("link", { name: "Open 2026 archive" });
+    const totals = await folder.locator("strong").allTextContents();
+    for (const width of [320, 390, 741, 1440]) {
+      await page.setViewportSize({ width, height: 940 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await folder.click();
+    await expect(page.locator(".stat strong")).toHaveText(totals);
+  } else {
+    await year.selectOption("2026");
+  }
+  await expect(page).toHaveURL(/year=2026$/);
+  await expect(year).toHaveValue("2026");
+  await page.getByRole("searchbox").fill("Babushkin");
+  const book = page.locator("#month-december .activity-card");
+  await expect(book.locator("h3")).toHaveText("Machine Learning System Design");
+  await expect(book).toContainText("Valerii Babushkin, Arseny Kravchenko");
+  await expect(book.getByRole("link")).toHaveAttribute("href", "https://www.manning.com/books/machine-learning-system-design");
+  await year.selectOption("2027");
+  await expect(page).toHaveURL(/year=2027$/);
+  await expect(page.locator(".activity-card").filter({ hasText: "Babushkin" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Classic view" }).click();
+  await expect(year).toHaveValue("2027");
+  await year.selectOption("2026");
+  await expect(page.locator("#month-december")).toContainText("Valerii Babushkin");
 });

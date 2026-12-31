@@ -2,6 +2,7 @@
   export let name;
 
   const paths = {
+    folder: ["M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z", "M3 10h18"],
     down: ["M12 4v16m-7-7 7 7 7-7"],
     external: ["M5 19 19 5 M6 5h13v13"],
     sun: ["M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"],

@@ -123,6 +123,6 @@
     {/each}
   </div>
   {#if filteredActivities.length === 0}
-    <p class="empty">No matching activities found.</p>
+    <p class="empty">{total ? "No matching activities found." : "This year has no entries yet."}</p>
   {/if}
 </section>
